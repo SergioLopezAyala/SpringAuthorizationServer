@@ -50,30 +50,18 @@ public class AuthorizationServerConfig {
 
     @Bean
     public RegisteredClientRepository registeredClientRepository() {
-        RegisteredClient flutterClient = RegisteredClient.withId(UUID.randomUUID().toString())
-                .clientId("flutter-optiactas")
-                .clientSecret("{noop}secret")
-                .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
-                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
-                .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
-                .redirectUri("com.opti.actas:/oauth2redirect")
-                .scope(OidcScopes.OPENID)
-                .scope(OidcScopes.PROFILE)
-                .clientSettings(ClientSettings.builder()
-                        .requireAuthorizationConsent(true)
-                        .build())
-                .build();
 
-        RegisteredClient transcriberClient = RegisteredClient.withId(UUID.randomUUID().toString())
-                .clientId("opti-actas-transcriber")
-                .clientSecret("{noop}super-secret")
+        RegisteredClient aiTranscriberMicroServiceClient = RegisteredClient.withId(UUID.randomUUID().toString())
+                .clientId("ai-transcriber-micro-service")
+                .clientSecret("{noop}super-secret-ia")
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
                 .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
                 .scope("meetings.read")
+                .scope("acts.write")
                 .scope("meetings.write")
                 .build();
 
-        return new InMemoryRegisteredClientRepository(flutterClient, transcriberClient);
+        return new InMemoryRegisteredClientRepository(aiTranscriberMicroServiceClient);
     }
 
     @Bean
@@ -106,6 +94,6 @@ public class AuthorizationServerConfig {
 
     @Bean
     public AuthorizationServerSettings authorizationServerSettings() {
-        return AuthorizationServerSettings.builder().build();
+        return AuthorizationServerSettings.builder().issuer("http://auth-server:9000").build();
     }
 }
